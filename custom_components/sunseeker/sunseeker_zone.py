@@ -21,3 +21,7 @@ class SunseekerZone:
         self.region_size = 0
         self.estimate_time = 0
         self.setting = False
+        # customData[].finish — 0 = task incomplete on this zone (firmware queues
+        # sunrise auto-resume per Lambuke project's L55); 1 = task complete.
+        # Surfaced as binary_sensor.<device>_zone_<name>_task_complete.
+        self.finish: int = 0
