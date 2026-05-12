@@ -272,6 +272,9 @@ class SunseekerDevice:
                         zone.work_speed = z.get("work_speed", zone.work_speed)
                         zone.setting = z.get("setting", zone.setting)
                         zone.plan_angle = z.get("plan_angle", zone.plan_angle)
+                        # Per-zone task-complete flag — 0=incomplete (firmware
+                        # queues sunrise auto-resume), 1=complete.
+                        zone.finish = z.get("finish", zone.finish)
 
             if self.model == MODEL_X:
                 self.plan_mode = self.settings["data"].get("planMode", 0)
