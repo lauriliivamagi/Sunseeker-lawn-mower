@@ -116,7 +116,9 @@ class SunseekerZoneFinishBinarySensor(SunseekerEntity, BinarySensorEntity):
         self._zoneid = zoneid
         self._zonename = zonename
         self._attr_has_entity_name = True
-        self._attr_name = f"Zone {zonename} task complete"
+        # zonename is e.g. "Zone A" / "Zone B" — already prefixed with "Zone"
+        # by the integration (see sensor.py:97 pattern), so we don't add another.
+        self._attr_name = f"{zonename} task complete"
         self._attr_icon = "mdi:checkbox-marked-circle-outline"
         self._attr_unique_id = (
             f"sunseeker_zone_{zoneid}_task_complete_{coordinator.dsn}"

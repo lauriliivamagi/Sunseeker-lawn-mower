@@ -324,6 +324,9 @@ class SunseekerDevice:
                             else:
                                 slot.active = False
                                 slot.angle = 0
+                        # Per-zone task-complete flag — 0=incomplete (firmware
+                        # queues sunrise auto-resume), 1=complete.
+                        zone.finish = z.get("finish", zone.finish)
 
             if self.model in (MODEL_X, MODEL_S):
                 self.recharge_mode = self.settings["data"].get("rechargeMode", 0)
