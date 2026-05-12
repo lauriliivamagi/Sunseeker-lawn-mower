@@ -78,6 +78,63 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_devices):
         ]
     )
 
+    # Per-zone task-complete flag from customData[].finish. One binary_sensor
+    # per non-global zone. Mirrors the zone-enumeration pattern from
+    # sensor.py:88-115 (SunseekerCustomEstimatedTimeSensor etc.).
+    zone_finish_sensors = []
+    for coordinator in robot_coordinators(hass, entry):
+        if coordinator.model in [MODEL_V, MODEL_X]:
+            zones = coordinator.data_handler.get_device(coordinator.devicesn).zones
+            for zone in zones:
+                zid, zname = zone
+                if zid != 0:  # skipping global zone
+                    zone_finish_sensors.append(
+                        SunseekerZoneFinishBinarySensor(coordinator, zid, zname)
+                    )
+    if zone_finish_sensors:
+        async_add_devices(zone_finish_sensors)
+
+
+class SunseekerZoneFinishBinarySensor(SunseekerEntity, BinarySensorEntity):
+    """Per-zone task-complete flag from customData[].finish.
+
+    `on` means the firmware reports this zone's coverage as finished
+    (customData.finish == 1). `off` means coverage is incomplete; firmware
+    queues a sunrise auto-resume (Lambuke project's L55).
+    """
+
+    def __init__(
+        self,
+        coordinator: SunseekerDataCoordinator,
+        zoneid: int,
+        zonename: str,
+    ) -> None:
+        """Init."""
+        super().__init__(coordinator)
+        self.data_coordinator = coordinator
+        self._data_handler = self.data_coordinator.data_handler
+        self._zoneid = zoneid
+        self._zonename = zonename
+        self._attr_has_entity_name = True
+        self._attr_name = f"Zone {zonename} task complete"
+        self._attr_icon = "mdi:checkbox-marked-circle-outline"
+        self._attr_unique_id = (
+            f"sunseeker_zone_{zoneid}_task_complete_{coordinator.dsn}"
+        )
+        self._sn = self.coordinator.devicesn
+        self.device = self._data_handler.get_device(self._sn)
+
+    @property
+    def available(self) -> bool:
+        """Always available; reflects whatever the integration last ingested."""
+        return True
+
+    @property
+    def is_on(self):
+        """Return True when firmware reports this zone's task complete."""
+        zone = self.device.get_zone(self._zoneid)
+        return zone is not None and zone.finish == 1
+
 
 class SunseekerBinarySensor(SunseekerEntity, BinarySensorEntity):
     """Sunseeker sensor."""

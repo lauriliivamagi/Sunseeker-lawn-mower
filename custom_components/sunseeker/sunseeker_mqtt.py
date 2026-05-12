@@ -833,6 +833,13 @@ class SunseekermqttController:
                         else:
                             slot.active = False
                             slot.angle = 0
+                    # Per-zone task-complete flag — 0=incomplete (firmware queues
+                    # sunrise auto-resume per the Lambuke project's L55), 1=complete.
+                    # Field name "finish" is the working hypothesis; if entities
+                    # stay perpetually OFF, inspect the raw MQTT `custom[]` payload
+                    # to find the actual field name (could be `region_finish`,
+                    # `task_complete`, etc.) and adjust.
+                    zone.finish = self.setvalue(nu, z, [], "finish", zone.finish)
 
     def handle_mqtt_data_id(
         self,
