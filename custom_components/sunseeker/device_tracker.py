@@ -134,7 +134,7 @@ class SunseekerMowerPositionTracker(SunseekerEntity, TrackerEntity):
             try:
                 lat_ref = self.device.devicedata["data"].get("lat")
                 lng_ref = self.device.devicedata["data"].get("lng")
-            except KeyError, TypeError:
+            except (KeyError, TypeError):
                 return None, None
             if lat_ref is None or lng_ref is None:
                 return None, None
@@ -185,7 +185,7 @@ class SunseekerMowerPositionTracker(SunseekerEntity, TrackerEntity):
         try:
             lat_ref = self.device.devicedata["data"].get("lat")
             lng_ref = self.device.devicedata["data"].get("lng")
-        except KeyError, TypeError:
+        except (KeyError, TypeError):
             lat_ref = None
             lng_ref = None
         return {
